@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>iPhone Gyroscope Reader</title>
+  </head>
+  <body>
+    <button onclick="requestPermission()">Start Gyroscope</button>
+    <pre id="gyro">Gyroscope values will appear here...</pre>
+
+    <script>
+      function requestPermission() {
+        if (typeof DeviceMotionEvent.requestPermission === 'function') {
+          DeviceMotionEvent.requestPermission()
+            .then(permissionState => {
+              if (permissionState === 'granted') {
+                startReadingGyroscope();
+              } else {
+                alert('Permission denied');
+              }
+            })
+            .catch(console.error);
+        } else {
+          startReadingGyroscope();
+        }
+      }
+
+      function startReadingGyroscope() {
+        window.addEventListener('devicemotion', function (event) {
+          const rotation = event.rotationRate;
+          if (rotation) {
+            document.getElementById('gyro').innerText =
+              `Alpha (Z): ${rotation.alpha?.toFixed(2)}°/s\n` +
+              `Beta (X): ${rotation.beta?.toFixed(2)}°/s\n` +
+              `Gamma (Y): ${rotation.gamma?.toFixed(2)}°/s`;
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
